@@ -105,12 +105,27 @@ subtree-merge'ом (`git merge -s ours` + `git read-tree --prefix=<катало�
 ### Обновление из исходных репозиториев
 
 Удалённые репозитории подключены как `upstream-backend`, `upstream-poller`, `upstream-console`,
-`upstream-emulator`:
+`upstream-emulator`. Это только источники для `git fetch`: push в них отключён (`no_push`),
+чтобы случайная отправка не ушла в чужой репозиторий.
 
 ```bash
 git fetch upstream-backend
 git merge -X subtree=backend/ upstream-backend/main
 ```
+
+### Проверка целостности переноса
+
+```bash
+git fsck --full
+# деревья каталогов должны совпадать с вершинами исходных веток
+git rev-parse upstream-backend/main^{tree};   git rev-parse HEAD:backend
+git rev-parse upstream-emulator/main^{tree};  git rev-parse HEAD:emulator
+git rev-parse upstream-poller/feature/emulator-http-integration^{tree}; git rev-parse HEAD:poller
+git rev-parse upstream-console/main^{tree};   git rev-parse HEAD:console
+```
+
+Файл `poller/mvnw.cmd` в upstream закоммичен с CRLF, поэтому в корневом `.gitattributes` для
+Windows-скриптов отключена EOL-конвертация (`-text`) — иначе блоб перестал бы совпадать с оригиналом.
 
 ## Лицензии
 
