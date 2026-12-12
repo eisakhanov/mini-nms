@@ -1,10 +1,11 @@
 # Единые переводы строк для всей команды (совместимо с emulator/.gitattributes)
 * text=auto eol=lf
 
-# Windows-скрипты должны оставаться с CRLF, иначе cmd.exe ломает метки
-*.cmd text eol=crlf
-*.bat text eol=crlf
-*.ps1 text eol=crlf
+# Windows-скрипты не конвертируем: poller/mvnw.cmd закоммичен в upstream с CRLF,
+# любая EOL-конвертация изменила бы его блоб и нарушила байтовую идентичность с оригиналом
+*.cmd -text
+*.bat -text
+*.ps1 -text
 
 # Бинарные файлы
 *.jar binary
