@@ -1,0 +1,13 @@
+# Единые переводы строк для всей команды (совместимо с emulator/.gitattributes)
+* text=auto eol=lf
+
+# Windows-скрипты должны оставаться с CRLF, иначе cmd.exe ломает метки
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Бинарные файлы
+*.jar binary
+*.png binary
+*.gif binary
+*.ico binary
