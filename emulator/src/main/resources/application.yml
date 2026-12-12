@@ -1,10 +1,9 @@
 spring:
   application:
     name: device-emulator
-  config:
-    # Парк устройств подключается отдельным файлом — его можно переопределить
-    # снаружи (volume в docker-compose), не пересобирая приложение.
-    import: "optional:classpath:emulator-devices.yml,optional:file:./emulator-devices.yml"
+nms:
+  backend:
+    url: http://localhost:8080
 
 server:
   port: 8085

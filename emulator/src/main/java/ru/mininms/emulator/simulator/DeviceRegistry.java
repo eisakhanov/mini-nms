@@ -31,12 +31,12 @@ public class DeviceRegistry {
     private final Map<Long, DeviceState> states = new LinkedHashMap<>();
     private final List<StateListener> listeners = new CopyOnWriteArrayList<>();
 
-    public DeviceRegistry(EmulatorProperties properties) {
-        for (DeviceConfig device : properties.getDevices()) {
+    public DeviceRegistry(List<DeviceConfig> devices) {
+        for (DeviceConfig device : devices) {
             DeviceState previous = states.put(device.getId(), new DeviceState(device));
             if (previous != null) {
                 throw new IllegalStateException(
-                        "Дубликат id устройства в emulator-devices.yml: " + device.getId());
+                    "Дубликат id устройства: " + device.getId());
             }
         }
     }
@@ -90,27 +90,27 @@ public class DeviceRegistry {
         if (type != ScenarioType.NORMAL && type != ScenarioType.RECOVERY && type != ScenarioType.SILENT) {
             if (request.metricType() == null || request.metricType().isBlank()) {
                 throw new ScenarioValidationException(
-                        "Для сценария " + type + " укажите metricType");
+                    "Для сценария " + type + " укажите metricType");
             }
             MetricConfig metric = findMetric(state, request.metricType());
             if (metric == null) {
                 throw new ScenarioValidationException(
-                        "У устройства " + state.id() + " нет метрики " + request.metricType());
+                    "У устройства " + state.id() + " нет метрики " + request.metricType());
             }
             if (metric.isString()) {
                 throw new ScenarioValidationException(
-                        "Сценарий " + type + " применим только к числовым метрикам, а "
-                                + request.metricType() + " — строковая (kind=string)");
+                    "Сценарий " + type + " применим только к числовым метрикам, а "
+                        + request.metricType() + " — строковая (kind=string)");
             }
             if (type == ScenarioType.HIGH_LOAD && request.targetValue() == null) {
                 throw new ScenarioValidationException(
-                        "Для сценария HIGH_LOAD укажите targetValue (например, 95 для CPU)");
+                    "Для сценария HIGH_LOAD укажите targetValue (например, 95 для CPU)");
             }
             if (request.targetValue() != null
-                    && (request.targetValue() < metric.getMin() || request.targetValue() > metric.getMax())) {
+                && (request.targetValue() < metric.getMin() || request.targetValue() > metric.getMax())) {
                 throw new ScenarioValidationException(
-                        "targetValue должен быть в диапазоне [" + metric.getMin() + "; "
-                                + metric.getMax() + "] метрики " + metric.getType());
+                    "targetValue должен быть в диапазоне [" + metric.getMin() + "; "
+                        + metric.getMax() + "] метрики " + metric.getType());
             }
         }
     }
@@ -130,13 +130,13 @@ public class DeviceRegistry {
             periodSec = 60L;
         }
         return new ActiveScenario(request.type(), request.metricType(), target, amplitude, periodSec,
-                request.durationSec(), System.currentTimeMillis());
+            request.durationSec(), System.currentTimeMillis());
     }
 
     private MetricConfig findMetric(DeviceState state, String metricType) {
         return state.device().getMetrics().stream()
-                .filter(metric -> metric.getType().equals(metricType))
-                .findFirst()
-                .orElse(null);
+            .filter(metric -> metric.getType().equals(metricType))
+            .findFirst()
+            .orElse(null);
     }
 }

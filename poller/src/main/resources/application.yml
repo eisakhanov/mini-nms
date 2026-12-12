@@ -12,7 +12,7 @@ spring:
       acks: all
       properties:
         enable.idempotence: true
-        spring.json.add.type.headers: false
+        spring.json.add.type.headers: true
 
 nms:
   poller:
